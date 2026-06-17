@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  avatar    String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  portfolios   Portfolio[]
+  comments     Comment[]
+  notifications Notification[]
+  priceAlerts  PriceAlert[]
+  watchlists   Watchlist[]
+}
+
+model Asset {
+  id          Int           @id @default(autoincrement())
+  symbol      String        @unique
+  name        String
+  type        String
+  currentPrice Float
+  marketCap   Float?
+  volume24h   Float?
+  change24h   Float?
+  imageUrl    String?
+  description String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  priceHistories PriceHistory[]
+  portfolios     Portfolio[]
+  priceAlerts    PriceAlert[]
+  comments       Comment[]
+  watchlists     Watchlist[]
+}
+
+model PriceAlert {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  assetId         Int
+  targetPrice     Float
+  condition       String
+  active          Boolean  @default(true)
+  triggered       Boolean  @default(false)
+  lastTriggeredAt DateTime?
+  cooldownHours   Int      @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+}
+
+model Portfolio {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  assetId   Int
+  quantity  Float
+  avgCost   Float
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, assetId])
+}
+
+model PriceHistory {
+  id        Int      @id @default(autoincrement())
+  assetId   Int
+  price     Float
+  volume    Float?
+  timestamp DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, timestamp])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  assetId   Int
+  content   String
+  sentiment String   @default("neutral")
+  priceAtComment Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+}
+
+model Watchlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  assetId   Int
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, assetId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
