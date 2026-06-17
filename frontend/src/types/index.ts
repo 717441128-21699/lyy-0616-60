@@ -124,7 +124,7 @@ export interface WatchlistWithAsset extends Watchlist {
   asset: Asset
 }
 
-export type NotificationType = 'price_alert' | 'system' | 'comment_reply' | 'portfolio_update'
+export type NotificationType = 'price_alert' | 'system' | 'comment_reply' | 'portfolio_update' | 'comment' | 'watchlist'
 
 export interface Notification {
   id: number
@@ -203,7 +203,10 @@ export interface PaginationParams {
 }
 
 export interface PaginationResult<T> {
-  data: T[]
+  data?: T[]
+  items?: T[]
+  assets?: T[]
+  notifications?: T[]
   total: number
   page: number
   limit: number

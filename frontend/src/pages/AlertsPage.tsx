@@ -24,14 +24,15 @@ const AlertsPage: React.FC = () => {
     setLoading(true)
     try {
       const result = await alertService.getAlerts({ limit: 100 })
-      setAlerts(result.data)
+      const alertsData = result.data || result.items || []
+      setAlerts(alertsData)
       
-      const active = result.data.filter(a => a.active).length
-      const triggered = result.data.filter(a => a.triggered).length
-      const disabled = result.data.filter(a => !a.active).length
+      const active = alertsData.filter(a => a.active).length
+      const triggered = alertsData.filter(a => a.triggered).length
+      const disabled = alertsData.filter(a => !a.active).length
       
       setStats({
-        total: result.total,
+        total: result.total || alertsData.length,
         active,
         triggered,
         disabled

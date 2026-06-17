@@ -26,7 +26,7 @@ const WatchlistPage: React.FC = () => {
         watchlistService.getWatchlist({ limit: 100 }),
         watchlistService.getWatchlistStats()
       ])
-      setWatchlist(watchlistRes.data)
+      setWatchlist(watchlistRes.data || watchlistRes.items || [])
       setStats(statsRes)
     } catch (error) {
       console.error('Load watchlist failed:', error)

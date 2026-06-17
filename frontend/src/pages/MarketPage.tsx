@@ -78,10 +78,11 @@ const MarketPage: React.FC = () => {
         result = await marketService.getByMarketCap(params)
       }
 
-      setAssets(result.data)
+      const assetsData = result.data || result.assets || result.items || []
+      setAssets(assetsData)
       setPagination(prev => ({
         ...prev,
-        total: result.total
+        total: result.total || assetsData.length
       }))
     } catch (error) {
       console.error('Load assets failed:', error)

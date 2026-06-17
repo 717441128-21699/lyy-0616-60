@@ -181,33 +181,46 @@ export const watchlistService = {
   },
 
   async getStats(userId: number): Promise<{
-    total: number
-    gainers: number
-    losers: number
-    unchanged: number
+    totalAssets: number
+    totalValue: number
+    avgChange24h: number
+    gainersCount: number
+    losersCount: number
+    unchangedCount: number
   }> {
     const watchlist = await this.listByUser(userId)
 
-    let gainers = 0
-    let losers = 0
-    let unchanged = 0
+    let gainersCount = 0
+    let losersCount = 0
+    let unchangedCount = 0
+    let totalValue = 0
+    let totalChange = 0
 
     for (const item of watchlist) {
       const change = item.asset.change24h ?? 0
+      const price = item.asset.currentPrice ?? 0
+      
+      totalValue += price
+      totalChange += change
+      
       if (change > 0) {
-        gainers++
+        gainersCount++
       } else if (change < 0) {
-        losers++
+        losersCount++
       } else {
-        unchanged++
+        unchangedCount++
       }
     }
 
+    const avgChange24h = watchlist.length > 0 ? totalChange / watchlist.length : 0
+
     return {
-      total: watchlist.length,
-      gainers,
-      losers,
-      unchanged,
+      totalAssets: watchlist.length,
+      totalValue: Number(totalValue.toFixed(2)),
+      avgChange24h: Number(avgChange24h.toFixed(2)),
+      gainersCount,
+      losersCount,
+      unchangedCount,
     }
   },
 

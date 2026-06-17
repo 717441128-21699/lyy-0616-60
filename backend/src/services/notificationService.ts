@@ -183,29 +183,29 @@ export const notificationService = {
   async getStats(userId: number): Promise<{
     total: number
     unread: number
-    byType: Record<NotificationType, { total: number; unread: number }>
+    read: number
+    byType: Record<NotificationType, number>
   }> {
     const types: NotificationType[] = ['price_alert', 'portfolio_update', 'system', 'comment', 'watchlist']
 
-    const [total, unread] = await Promise.all([
+    const [total, unread, read] = await Promise.all([
       prisma.notification.count({ where: { userId } }),
       prisma.notification.count({ where: { userId, read: false } }),
+      prisma.notification.count({ where: { userId, read: true } }),
     ])
 
-    const byType: Record<string, { total: number; unread: number }> = {}
+    const byType: Record<string, number> = {}
 
     for (const type of types) {
-      const [typeTotal, typeUnread] = await Promise.all([
-        prisma.notification.count({ where: { userId, type } }),
-        prisma.notification.count({ where: { userId, type, read: false } }),
-      ])
-      byType[type] = { total: typeTotal, unread: typeUnread }
+      const typeTotal = await prisma.notification.count({ where: { userId, type } })
+      byType[type] = typeTotal
     }
 
     return {
       total,
       unread,
-      byType: byType as Record<NotificationType, { total: number; unread: number }>,
+      read,
+      byType: byType as Record<NotificationType, number>,
     }
   },
 

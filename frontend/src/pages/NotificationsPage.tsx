@@ -40,7 +40,12 @@ const NotificationsPage: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<number | null>(null)
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all')
-  const [stats, setStats] = useState({
+  const [stats, setStats] = useState<{
+    total: number
+    unread: number
+    read: number
+    byType: Record<string, number>
+  }>({
     total: 0,
     unread: 0,
     read: 0,
@@ -48,7 +53,9 @@ const NotificationsPage: React.FC = () => {
       price_alert: 0,
       system: 0,
       comment_reply: 0,
-      portfolio_update: 0
+      portfolio_update: 0,
+      comment: 0,
+      watchlist: 0
     }
   })
 
@@ -59,8 +66,20 @@ const NotificationsPage: React.FC = () => {
         notificationService.getNotifications({ limit: 100 }),
         notificationService.getNotificationStats()
       ])
-      setNotifications(notificationsRes.data)
-      setStats(statsRes)
+      const notificationsData = notificationsRes.data || notificationsRes.items || []
+      setNotifications(notificationsData)
+      setStats({
+        total: statsRes.total || 0,
+        unread: statsRes.unread || 0,
+        read: statsRes.read || (statsRes.total || 0) - (statsRes.unread || 0),
+        byType: {
+          price_alert: statsRes.byType?.price_alert || 0,
+          system: statsRes.byType?.system || 0,
+          comment_reply: statsRes.byType?.comment_reply || 0,
+          portfolio_update: statsRes.byType?.portfolio_update || 0,
+          watchlist: statsRes.byType?.watchlist || 0,
+        }
+      })
     } catch (error) {
       console.error('Load notifications failed:', error)
       message.error('加载通知失败')
@@ -77,16 +96,8 @@ const NotificationsPage: React.FC = () => {
     try {
       setActionLoading(notificationId)
       await notificationService.markAsRead(notificationId)
-      setNotifications(prev =>
-        prev.map(n =>
-          n.id === notificationId ? { ...n, read: true } : n
-        )
-      )
-      setStats(prev => ({
-        ...prev,
-        unread: prev.unread - 1,
-        read: prev.read + 1
-      }))
+      message.success('已标记为已读')
+      await loadData()
     } catch (error) {
       console.error('Mark as read failed:', error)
       message.error('操作失败')
@@ -99,14 +110,7 @@ const NotificationsPage: React.FC = () => {
     try {
       const result = await notificationService.markAllAsRead()
       message.success(`已标记 ${result.updated} 条通知为已读`)
-      setNotifications(prev =>
-        prev.map(n => ({ ...n, read: true }))
-      )
-      setStats(prev => ({
-        ...prev,
-        unread: 0,
-        read: prev.total
-      }))
+      await loadData()
     } catch (error) {
       console.error('Mark all as read failed:', error)
       message.error('操作失败')
@@ -117,8 +121,8 @@ const NotificationsPage: React.FC = () => {
     try {
       setActionLoading(notificationId)
       await notificationService.deleteNotification(notificationId)
-      setNotifications(prev => prev.filter(n => n.id !== notificationId))
       message.success('通知已删除')
+      await loadData()
     } catch (error) {
       console.error('Delete failed:', error)
       message.error('删除失败')
@@ -131,13 +135,7 @@ const NotificationsPage: React.FC = () => {
     try {
       const result = await notificationService.clearNotifications()
       message.success(`已清空 ${result.deleted} 条通知`)
-      setNotifications([])
-      setStats(prev => ({
-        ...prev,
-        total: 0,
-        unread: 0,
-        read: 0
-      }))
+      await loadData()
     } catch (error) {
       console.error('Clear all failed:', error)
       message.error('清空失败')
@@ -148,12 +146,7 @@ const NotificationsPage: React.FC = () => {
     try {
       const result = await notificationService.clearReadNotifications()
       message.success(`已清除 ${result.deleted} 条已读通知`)
-      setNotifications(prev => prev.filter(n => !n.read))
-      setStats(prev => ({
-        ...prev,
-        total: prev.unread,
-        read: 0
-      }))
+      await loadData()
     } catch (error) {
       console.error('Clear read failed:', error)
       message.error('清除失败')

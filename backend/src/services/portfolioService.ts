@@ -24,8 +24,11 @@ export interface PortfolioStats {
   totalCost: number
   totalProfit: number
   totalProfitPercent: number
+  totalProfitLoss: number
+  totalProfitLossPercent: number
   dailyChange: number
   dailyChangePercent: number
+  assetCount: number
 }
 
 export const portfolioService = {
@@ -204,15 +207,21 @@ export const portfolioService = {
 
     const totalProfit = totalValue - totalCost
     const totalProfitPercent = totalCost > 0 ? (totalProfit / totalCost) * 100 : 0
+    const totalProfitLoss = totalProfit
+    const totalProfitLossPercent = totalProfitPercent
     const dailyChangePercent = totalValue > 0 ? (dailyChange / (totalValue - dailyChange)) * 100 : 0
+    const assetCount = portfolios.length
 
     return {
-      totalValue,
-      totalCost,
-      totalProfit,
-      totalProfitPercent,
-      dailyChange,
-      dailyChangePercent,
+      totalValue: Number(totalValue.toFixed(2)),
+      totalCost: Number(totalCost.toFixed(2)),
+      totalProfit: Number(totalProfit.toFixed(2)),
+      totalProfitPercent: Number(totalProfitPercent.toFixed(2)),
+      totalProfitLoss: Number(totalProfitLoss.toFixed(2)),
+      totalProfitLossPercent: Number(totalProfitLossPercent.toFixed(2)),
+      dailyChange: Number(dailyChange.toFixed(2)),
+      dailyChangePercent: Number(dailyChangePercent.toFixed(2)),
+      assetCount,
     }
   },
 
@@ -245,23 +254,32 @@ export const portfolioService = {
   },
 
   async getAssetAllocation(userId: number): Promise<Array<{
-    asset: Asset
+    assetId: number
+    symbol: string
+    name: string
     value: number
     percentage: number
+    color: string
   }>> {
     const portfolios = await this.listByUser(userId)
     const stats = await this.getStats(userId)
 
+    const colors = ['#5B8FF9', '#61DDAA', '#65789B', '#F6BD16', '#7262fd', '#78D3F8', '#9661BC', '#F6903D', '#008685', '#F08BB4']
+
     const allocation = []
 
-    for (const item of portfolios) {
+    for (let i = 0; i < portfolios.length; i++) {
+      const item = portfolios[i]
       const currentValue = item.quantity * item.asset.currentPrice
       const percentage = stats.totalValue > 0 ? (currentValue / stats.totalValue) * 100 : 0
 
       allocation.push({
-        asset: item.asset,
-        value: currentValue,
-        percentage,
+        assetId: item.assetId,
+        symbol: item.asset.symbol,
+        name: item.asset.name,
+        value: Number(currentValue.toFixed(2)),
+        percentage: Number(percentage.toFixed(2)),
+        color: colors[i % colors.length],
       })
     }
 

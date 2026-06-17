@@ -33,14 +33,18 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
   price_alert: '价格提醒',
   system: '系统通知',
   comment_reply: '评论回复',
-  portfolio_update: '投资组合更新'
+  portfolio_update: '投资组合更新',
+  comment: '评论',
+  watchlist: '自选提醒'
 }
 
 export const NOTIFICATION_TYPE_COLORS: Record<NotificationType, string> = {
   price_alert: '#faad14',
   system: '#1890ff',
   comment_reply: '#52c41a',
-  portfolio_update: '#722ed1'
+  portfolio_update: '#722ed1',
+  comment: '#13c2c2',
+  watchlist: '#eb2f96'
 }
 
 export const TIME_RANGE_LABELS: Record<TimeRange, string> = {

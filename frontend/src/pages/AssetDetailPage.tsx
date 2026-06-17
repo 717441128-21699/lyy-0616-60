@@ -93,7 +93,8 @@ const AssetDetailPage: React.FC = () => {
     if (!assetId) return
     try {
       const result = await commentService.getCommentsByAsset(assetId, { limit: 50 })
-      setComments(result.data)
+      const commentsData = result.data || result.items || []
+      setComments(commentsData)
     } catch (error) {
       console.error('Load comments failed:', error)
       message.error('加载评论失败')

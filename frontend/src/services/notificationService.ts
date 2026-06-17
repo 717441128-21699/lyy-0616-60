@@ -2,26 +2,29 @@ import { get, patch, del } from './api'
 import type {
   Notification,
   NotificationType,
-  PaginationParams,
-  PaginationResult
+  PaginationParams
 } from '../types'
 
 export interface NotificationStats {
   total: number
   unread: number
   read: number
-  byType: Record<NotificationType, number>
+  byType: Record<string, number>
 }
 
 export const notificationService = {
   getNotifications: async (
     params?: PaginationParams & { type?: NotificationType; read?: boolean }
-  ): Promise<PaginationResult<Notification>> => {
-    const response = await get<PaginationResult<Notification>>('/notifications', { params })
+  ): Promise<{ data: Notification[]; items: Notification[]; total: number }> => {
+    const response = await get<{ notifications: Notification[]; total: number }>('/notifications', { params })
     if (!response.success || !response.data) {
       throw new Error(response.error || '获取通知列表失败')
     }
-    return response.data
+    return {
+      data: response.data.notifications,
+      items: response.data.notifications,
+      total: response.data.total,
+    }
   },
 
   getUnreadCount: async (): Promise<{ count: number }> => {

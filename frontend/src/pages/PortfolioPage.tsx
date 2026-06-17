@@ -4,8 +4,9 @@ import { PlusOutlined, ReloadOutlined, PieChartOutlined } from '@ant-design/icon
 import { useNavigate } from 'react-router-dom'
 import { PortfolioTable, Loading, EmptyState, NumberDisplay } from '../components'
 import portfolioService from '../services/portfolioService'
+import assetService from '../services/assetService'
 import { formatSymbol, formatPrice } from '../utils/format'
-import type { PortfolioWithValue, PortfolioWithAsset, CreatePortfolioRequest, PortfolioStats, AllocationItem } from '../types'
+import type { PortfolioWithValue, PortfolioWithAsset, CreatePortfolioRequest, PortfolioStats, AllocationItem, Asset } from '../types'
 import ReactECharts from 'echarts-for-react'
 import type { EChartsOption } from 'echarts'
 
@@ -19,6 +20,7 @@ const PortfolioPage: React.FC = () => {
   const [portfolio, setPortfolio] = useState<PortfolioWithValue[]>([])
   const [stats, setStats] = useState<PortfolioStats | null>(null)
   const [allocation, setAllocation] = useState<AllocationItem[]>([])
+  const [allAssets, setAllAssets] = useState<Asset[]>([])
   const [loading, setLoading] = useState(true)
   const [modalVisible, setModalVisible] = useState(false)
   const [editingItem, setEditingItem] = useState<PortfolioWithAsset | null>(null)
@@ -27,14 +29,16 @@ const PortfolioPage: React.FC = () => {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [portfolioRes, statsRes, allocationRes] = await Promise.all([
+      const [portfolioRes, statsRes, allocationRes, assetsRes] = await Promise.all([
         portfolioService.getDetailedPortfolio(),
         portfolioService.getPortfolioStats(),
-        portfolioService.getPortfolioAllocation()
+        portfolioService.getPortfolioAllocation(),
+        assetService.getAssets({ limit: 100 })
       ])
       setPortfolio(portfolioRes)
       setStats(statsRes)
       setAllocation(allocationRes)
+      setAllAssets(assetsRes.assets || assetsRes.data || assetsRes.items || [])
     } catch (error) {
       console.error('Load portfolio failed:', error)
       message.error('加载投资组合失败')
@@ -310,9 +314,9 @@ const PortfolioPage: React.FC = () => {
               }
               disabled={!!editingItem}
             >
-              {portfolio.map(p => (
-                <Option key={p.assetId} label={`${formatSymbol(p.asset.symbol)} - ${p.asset.name}`}>
-                  {formatSymbol(p.asset.symbol)} - {p.asset.name}
+              {allAssets.map(asset => (
+                <Option key={asset.id} label={`${formatSymbol(asset.symbol)} - ${asset.name}`}>
+                  {formatSymbol(asset.symbol)} - {asset.name}
                 </Option>
               ))}
             </Select>

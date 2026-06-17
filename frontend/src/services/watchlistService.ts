@@ -3,7 +3,6 @@ import type {
   Watchlist,
   WatchlistWithAsset,
   PaginationParams,
-  PaginationResult,
   Asset
 } from '../types'
 
@@ -45,12 +44,16 @@ export const watchlistService = {
     return response.data
   },
 
-  getWatchlist: async (params?: PaginationParams): Promise<PaginationResult<WatchlistWithAsset>> => {
-    const response = await get<PaginationResult<WatchlistWithAsset>>('/watchlist', { params })
+  getWatchlist: async (params?: PaginationParams): Promise<{ data: WatchlistWithAsset[]; items: WatchlistWithAsset[]; total: number }> => {
+    const response = await get<WatchlistWithAsset[]>('/watchlist', { params })
     if (!response.success || !response.data) {
       throw new Error(response.error || '获取自选列表失败')
     }
-    return response.data
+    return {
+      data: response.data,
+      items: response.data,
+      total: response.data.length,
+    }
   },
 
   getWatchlistWithPrices: async (): Promise<WatchlistWithAsset[]> => {
