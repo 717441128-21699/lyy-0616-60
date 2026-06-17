@@ -25,6 +25,8 @@ const PortfolioPage: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false)
   const [editingItem, setEditingItem] = useState<PortfolioWithAsset | null>(null)
   const [activeTab, setActiveTab] = useState('list')
+  const [bestPerformer, setBestPerformer] = useState<PortfolioWithValue | null>(null)
+  const [worstPerformer, setWorstPerformer] = useState<PortfolioWithValue | null>(null)
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -35,10 +37,23 @@ const PortfolioPage: React.FC = () => {
         portfolioService.getPortfolioAllocation(),
         assetService.getAssets({ limit: 100 })
       ])
-      setPortfolio(portfolioRes)
+      
+      const portfolioData = portfolioRes || []
+      setPortfolio(portfolioData)
       setStats(statsRes)
       setAllocation(allocationRes)
       setAllAssets(assetsRes.assets || assetsRes.data || assetsRes.items || [])
+      
+      if (portfolioData.length > 0) {
+        const sortedByProfit = [...portfolioData].sort(
+          (a, b) => (b.profitLossPercent || 0) - (a.profitLossPercent || 0)
+        )
+        setBestPerformer(sortedByProfit[0] || null)
+        setWorstPerformer(sortedByProfit[sortedByProfit.length - 1] || null)
+      } else {
+        setBestPerformer(null)
+        setWorstPerformer(null)
+      }
     } catch (error) {
       console.error('Load portfolio failed:', error)
       message.error('加载投资组合失败')
@@ -158,6 +173,14 @@ const PortfolioPage: React.FC = () => {
         <PortfolioTable
           data={portfolio}
           loading={loading}
+          stats={{
+            totalValue: stats?.totalValue ?? 0,
+            totalCost: stats?.totalCost ?? 0,
+            totalProfitLoss: stats?.totalProfitLoss ?? 0,
+            totalProfitLossPercent: stats?.totalProfitLossPercent ?? 0,
+            bestPerformer,
+            worstPerformer,
+          }}
           onEdit={handleEdit}
           onViewDetail={handleViewDetail}
           onAdd={handleAdd}

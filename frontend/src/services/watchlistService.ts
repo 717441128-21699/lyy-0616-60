@@ -69,7 +69,13 @@ export const watchlistService = {
     if (!response.success || !response.data) {
       throw new Error(response.error || '获取自选统计失败')
     }
-    return response.data
+    return {
+      totalAssets: response.data.totalAssets ?? 0,
+      totalValue: response.data.totalValue ?? 0,
+      avgChange24h: response.data.avgChange24h ?? 0,
+      gainersCount: response.data.gainersCount ?? 0,
+      losersCount: response.data.losersCount ?? 0,
+    }
   },
 
   getBestPerformer: async (): Promise<Asset> => {

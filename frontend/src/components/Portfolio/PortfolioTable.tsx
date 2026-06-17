@@ -40,6 +40,7 @@ const { Text } = Typography
 
 export interface PortfolioTableProps {
   data: PortfolioWithValue[]
+  stats?: PortfolioSummary | null
   loading?: boolean
   onEdit?: (portfolio: PortfolioWithAsset) => void
   onViewDetail?: (portfolio: PortfolioWithValue) => void
@@ -62,6 +63,7 @@ interface PortfolioSummary {
 
 const PortfolioTable: React.FC<PortfolioTableProps> = ({
   data,
+  stats = null,
   loading = false,
   onEdit,
   onViewDetail,
@@ -91,14 +93,14 @@ const PortfolioTable: React.FC<PortfolioTableProps> = ({
 
     data.forEach((item) => {
       totalValue += item.currentValue
-      totalCost += item.avgCost * item.quantity
+      totalCost += item.totalCost || (item.avgCost * item.quantity)
     })
 
     const totalProfitLoss = totalValue - totalCost
     const totalProfitLossPercent = totalCost > 0 ? (totalProfitLoss / totalCost) * 100 : 0
 
     const sortedByProfit = [...data].sort(
-      (a, b) => b.profitLossPercent - a.profitLossPercent
+      (a, b) => (b.profitLossPercent || 0) - (a.profitLossPercent || 0)
     )
 
     return {
@@ -111,7 +113,16 @@ const PortfolioTable: React.FC<PortfolioTableProps> = ({
     }
   }
 
-  const summary = calculateSummary()
+  const localSummary = calculateSummary()
+  
+  const summary: PortfolioSummary = stats ? {
+    totalValue: stats.totalValue ?? localSummary.totalValue,
+    totalCost: stats.totalCost ?? localSummary.totalCost,
+    totalProfitLoss: stats.totalProfitLoss ?? localSummary.totalProfitLoss,
+    totalProfitLossPercent: stats.totalProfitLossPercent ?? localSummary.totalProfitLossPercent,
+    bestPerformer: stats.bestPerformer ?? localSummary.bestPerformer,
+    worstPerformer: stats.worstPerformer ?? localSummary.worstPerformer,
+  } : localSummary
 
   const handleDelete = async (id: number) => {
     try {

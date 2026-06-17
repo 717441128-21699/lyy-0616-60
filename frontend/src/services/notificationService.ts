@@ -27,12 +27,15 @@ export const notificationService = {
     }
   },
 
-  getUnreadCount: async (): Promise<{ count: number }> => {
-    const response = await get<{ count: number }>('/notifications/unread-count')
+  getUnreadCount: async (): Promise<{ count: number; unreadCount: number }> => {
+    const response = await get<{ count: number; unreadCount: number }>('/notifications/unread-count')
     if (!response.success || !response.data) {
       throw new Error(response.error || '获取未读数量失败')
     }
-    return response.data
+    return {
+      count: response.data.unreadCount ?? response.data.count ?? 0,
+      unreadCount: response.data.unreadCount ?? response.data.count ?? 0,
+    }
   },
 
   getNotificationStats: async (): Promise<NotificationStats> => {
@@ -68,11 +71,13 @@ export const notificationService = {
   },
 
   markAllAsRead: async (): Promise<{ updated: number }> => {
-    const response = await patch<{ updated: number }>('/notifications/read-all')
+    const response = await patch<{ updated: number; markedCount: number }>('/notifications/read-all')
     if (!response.success || !response.data) {
       throw new Error(response.error || '全部标记已读失败')
     }
-    return response.data
+    return {
+      updated: response.data.markedCount ?? response.data.updated ?? 0,
+    }
   },
 
   deleteNotification: async (id: number): Promise<void> => {
@@ -83,19 +88,23 @@ export const notificationService = {
   },
 
   clearNotifications: async (): Promise<{ deleted: number }> => {
-    const response = await del<{ deleted: number }>('/notifications/clear')
+    const response = await del<{ deleted: number; deletedCount: number }>('/notifications/clear')
     if (!response.success || !response.data) {
       throw new Error(response.error || '清空通知失败')
     }
-    return response.data
+    return {
+      deleted: response.data.deletedCount ?? response.data.deleted ?? 0,
+    }
   },
 
   clearReadNotifications: async (): Promise<{ deleted: number }> => {
-    const response = await del<{ deleted: number }>('/notifications/clear-read')
+    const response = await del<{ deleted: number; deletedCount: number }>('/notifications/clear-read')
     if (!response.success || !response.data) {
       throw new Error(response.error || '清除已读通知失败')
     }
-    return response.data
+    return {
+      deleted: response.data.deletedCount ?? response.data.deleted ?? 0,
+    }
   }
 }
 

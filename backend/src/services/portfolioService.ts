@@ -168,6 +168,8 @@ export const portfolioService = {
     totalCost: number
     profit: number
     profitPercent: number
+    profitLoss: number
+    profitLossPercent: number
     dailyChange: number
     dailyChangePercent: number
   }> {
@@ -176,18 +178,22 @@ export const portfolioService = {
     const totalCost = item.quantity * item.avgCost
     const profit = currentValue - totalCost
     const profitPercent = totalCost > 0 ? (profit / totalCost) * 100 : 0
+    const profitLoss = profit
+    const profitLossPercent = profitPercent
 
     const change24h = item.asset.change24h ?? 0
     const dailyChange = currentValue * (change24h / 100)
     const dailyChangePercent = change24h
 
     return {
-      currentValue,
-      totalCost,
-      profit,
-      profitPercent,
-      dailyChange,
-      dailyChangePercent,
+      currentValue: Number(currentValue.toFixed(2)),
+      totalCost: Number(totalCost.toFixed(2)),
+      profit: Number(profit.toFixed(2)),
+      profitPercent: Number(profitPercent.toFixed(2)),
+      profitLoss: Number(profitLoss.toFixed(2)),
+      profitLossPercent: Number(profitLossPercent.toFixed(2)),
+      dailyChange: Number(dailyChange.toFixed(2)),
+      dailyChangePercent: Number(dailyChangePercent.toFixed(2)),
     }
   },
 

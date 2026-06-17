@@ -79,8 +79,14 @@ export interface PortfolioWithAsset extends Portfolio {
 
 export interface PortfolioWithValue extends PortfolioWithAsset {
   currentValue: number
+  totalCost: number
+  profit: number
+  profitPercent: number
   profitLoss: number
   profitLossPercent: number
+  dailyChange: number
+  dailyChangePercent: number
+  weight: number
 }
 
 export interface PriceHistory {

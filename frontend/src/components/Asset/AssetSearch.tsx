@@ -88,7 +88,7 @@ const AssetSearch: React.FC<AssetSearchProps> = ({
         }
 
         const response = await assetService.searchAssets(params)
-        setResults(response.data || [])
+        setResults(response.assets || response.data || response.items || [])
       } catch (error) {
         console.error('Search failed:', error)
         setResults([])

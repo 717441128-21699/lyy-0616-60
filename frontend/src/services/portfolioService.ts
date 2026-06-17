@@ -14,9 +14,11 @@ export interface PortfolioStats {
   totalCost: number
   totalProfitLoss: number
   totalProfitLossPercent: number
+  totalProfit: number
+  totalProfitPercent: number
+  dailyChange: number
+  dailyChangePercent: number
   assetCount: number
-  bestPerformer: PortfolioWithValue
-  worstPerformer: PortfolioWithValue
 }
 
 export interface AllocationItem {
@@ -58,7 +60,17 @@ export const portfolioService = {
     if (!response.success || !response.data) {
       throw new Error(response.error || '获取投资组合统计失败')
     }
-    return response.data
+    return {
+      totalValue: response.data.totalValue ?? 0,
+      totalCost: response.data.totalCost ?? 0,
+      totalProfitLoss: response.data.totalProfitLoss ?? response.data.totalProfit ?? 0,
+      totalProfitLossPercent: response.data.totalProfitLossPercent ?? response.data.totalProfitPercent ?? 0,
+      totalProfit: response.data.totalProfit ?? response.data.totalProfitLoss ?? 0,
+      totalProfitPercent: response.data.totalProfitPercent ?? response.data.totalProfitLossPercent ?? 0,
+      dailyChange: response.data.dailyChange ?? 0,
+      dailyChangePercent: response.data.dailyChangePercent ?? 0,
+      assetCount: response.data.assetCount ?? 0,
+    }
   },
 
   getPortfolioAllocation: async (): Promise<AllocationItem[]> => {
@@ -66,7 +78,14 @@ export const portfolioService = {
     if (!response.success || !response.data) {
       throw new Error(response.error || '获取资产配置失败')
     }
-    return response.data
+    return response.data.map(item => ({
+      assetId: item.assetId ?? 0,
+      symbol: item.symbol ?? '',
+      name: item.name ?? '',
+      value: item.value ?? 0,
+      percentage: item.percentage ?? 0,
+      color: item.color ?? '#5B8FF9',
+    }))
   },
 
   getPortfolioByAsset: async (assetId: number): Promise<PortfolioWithAsset | null> => {
